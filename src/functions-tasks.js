@@ -92,8 +92,18 @@ function getPowerFunction(exponent) {
  *   getPolynom(8)     => y = 8
  *   getPolynom()      => null
  */
-function getPolynom(/* ...coefficients */) {
-  throw new Error('Not implemented');
+function getPolynom(...coefficients) {
+  if (coefficients.length === 0) {
+    return null;
+  }
+
+  return function polynom(x) {
+    let result = 0;
+    for (let i = 0; i < coefficients.length; i += 1) {
+      result = result * x + coefficients[i];
+    }
+    return result;
+  };
 }
 
 /**
@@ -110,8 +120,16 @@ function getPolynom(/* ...coefficients */) {
  *   ...
  *   memoizer() => the same random number  (next run, returns the previous cached result)
  */
-function memoize(/* func */) {
-  throw new Error('Not implemented');
+function memoize(func) {
+  let isCached = false;
+  let cachedResult;
+  return function (...args) {
+    if (!isCached) {
+      cachedResult = func.apply(this, args);
+      isCached = true;
+    }
+    return cachedResult;
+  };
 }
 
 /**
@@ -129,8 +147,20 @@ function memoize(/* func */) {
  * }, 2);
  * retryer() => 2
  */
-function retry(/* func, attempts */) {
-  throw new Error('Not implemented');
+function retry(func, attempts) {
+  return function last(...args) {
+    let lastError;
+
+    for (let i = 0; i < attempts; i += 1) {
+      try {
+        return func.apply(this, args);
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    throw lastError;
+  };
 }
 
 /**
@@ -156,8 +186,20 @@ function retry(/* func, attempts */) {
  * cos(3.141592653589793) ends
  *
  */
-function logger(/* func, logFunc */) {
-  throw new Error('Not implemented');
+function logger(func, logFunc) {
+  return function loggedFunc(...args) {
+    const argsString = args.map((arg) => JSON.stringify(arg)).join(',');
+
+    const prefix = `${func.name}(${argsString})`;
+
+    logFunc(`${prefix} starts`);
+
+    const result = func.apply(this, args);
+
+    logFunc(`${prefix} ends`);
+
+    return result;
+  };
 }
 
 /**
@@ -197,8 +239,14 @@ function partialUsingArguments(fn, ...args) {
  *   getId4() => 7
  *   getId10() => 11
  */
-function getIdGeneratorFunction(/* startFrom */) {
-  throw new Error('Not implemented');
+function getIdGeneratorFunction(startFrom) {
+  let current = startFrom;
+
+  return function getId() {
+    const id = current;
+    current += 1;
+    return id;
+  };
 }
 
 module.exports = {
