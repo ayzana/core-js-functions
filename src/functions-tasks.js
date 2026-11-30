@@ -123,7 +123,7 @@ function getPolynom(...coefficients) {
 function memoize(func) {
   let isCached = false;
   let cachedResult;
-  return function (...args) {
+  return function cacheR(...args) {
     if (!isCached) {
       cachedResult = func.apply(this, args);
       isCached = true;
